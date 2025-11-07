@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday Sailu — Surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#fbfbfb;
+    --soft:#f8f4ef;
+    --gold1:#b76b34;
+    --gold2:#d2ba7b;
+    --muted:#3b3b3b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    background: linear-gradient(180deg,#f6f7f9 0%, #eef4f8 60%);
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    overflow:hidden;
+  }
+
+  /* Intro overlay */
+  #intro{
+    position:fixed; inset:0; z-index:9999;
+    background: radial-gradient(circle at 50% 30%, rgba(255,250,240,0.9), rgba(255,255,255,0.96));
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    cursor:pointer; transition:opacity .8s ease;
+  }
+  .introTitle{
+    font-family:"Playfair Display", serif;
+    font-size: clamp(22px,4.4vw,40px);
+    margin:0;
+    background: linear-gradient(90deg,var(--gold1),var(--gold2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow: 0 10px 30px rgba(247,186,34,0.08);
+  }
+  .introHint{ margin-top:10px; font-size:14px; color:rgba(51,51,51,0.76); text-align:center; max-width:70%; }
+  .halo { margin-top:18px; width:120px; height:120px; border-radius:50%;
+    box-shadow: 0 20px 60px rgba(247,186,34,0.15), 0 0 120px rgba(255,240,180,0.06); }
+
+  /* main card */
+  .card{
+    width:100%; max-width:940px; border-radius:18px; padding:28px;
+    background: linear-gradient(180deg, #ffffff, #fbfbfb);
+    box-shadow: 0 18px 60px rgba(99,99,99,0.08);
+    display:grid; grid-template-columns: 1fr 380px; gap:26px;
+    align-items:center; transform: scale(.98); opacity:0; transition:opacity .9s ease, transform .9s cubic-bezier(.2,.9,.25,1);
+    position:relative; z-index:10;
+  }
+  .card.revealed{ opacity:1; transform: scale(1); }
+
+  /* left */
+  .left{ padding:8px 6px; display:flex; flex-direction:column; gap:12px; }
+  h1{ font-family:"Playfair Display",serif; font-size:clamp(28px,4.6vw,42px); margin:0;
+       background: linear-gradient(90deg,var(--gold1),var(--gold2)); -webkit-background-clip:text; color:transparent; }
+  .subtitle{ color:rgba(51,51,51,0.68); margin:0; font-size:15px; }
+  .message{ background: #eee399; padding:16px; border-radius:12px; border:1px solid rgba(0,0,0,0.03);
+            color:#333; box-shadow: 0 8px 30px rgba(50,50,60,0.035); font-size:15px; line-height:1.5; }
+  .message .verse{ margin-top:12px; padding:12px; border-radius:8px; background: linear-gradient(180deg, rgba(255,248,230,1), rgba(255,250,240,1));
+                    border:1px solid rgba(247,186,34,0.12); color:#5a4b2a; font-weight:600; }
+
+  .actions{ display:flex; gap:12px; margin-top:8px; }
+  .btn{ padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:600; font-size:14px; }
+  .play{ background: linear-gradient(90deg,var(--gold1),var(--gold2)); color:#111; box-shadow:0 8px 18px rgba(247,186,34,0.12); }
+  .share{ background:transparent; border:1px solid rgba(0,0,0,0.06); color:#333; }
+
+  /* right portrait */
+  .portrait{ width:100%; height:320px; border-radius:12px; overflow:hidden; background:linear-gradient(180deg,#fff,#fcfbf8); display:flex; align-items:center; justify-content:center; border:1px solid rgba(247,186,34,0.06); }
+  .portrait img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  footer.note{ margin-top:12px; font-size:13px; color:rgba(51,51,51,0.5); }
+
+  /* particles canvases */
+  canvas#goldDust, canvas#rays { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:8; }
+
+  @media (max-width:900px){
+    .card{ grid-template-columns: 1fr; padding:18px; gap:18px; }
+    .portrait{ height:240px; }
+  }
+
+  /* small cross glow (top-left badge) */
+  .cross{
+    position:absolute; left:24px; top:18px; z-index:12; display:flex; align-items:center; gap:8px;
+  }
+  .cross .badge{ width:46px; height:46px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(90deg,var(--gold1),var(--gold2)); box-shadow:0 8px 20px rgba(247,186,34,0.08); }
+  .cross svg{ width:22px; height:22px; fill:#fff; }
+</style>
+</head>
+<body>
+
+  <!-- Intro -->
+  <div id="intro" role="button" aria-label="Tap to reveal blessings" tabindex="0">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="introTitle">Tap to Reveal Surprise ✨</div>
+    <div class="introHint">A special Surprise is waiting for Sailu — tap anywhere to reveal</div>
+  </div>
+
+  <!-- decorative light rays canvas -->
+  <canvas id="rays" aria-hidden="true"></canvas>
+  <!-- fine gold dust particles canvas -->
+  <canvas id="goldDust" aria-hidden="true"></canvas>
+
+  <!-- cross badge -->
+  <div class="cross" aria-hidden="true">
+    <div class="badge" title="Blessing">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.2 4.1L17 8l-3 2.2L14.4 16 12 13.8 9.6 16 10 10.2 7 8l3.8-1.9L12 2z"/></svg>
+    </div>
+  </div>
+
+  <!-- Main card -->
+  <main class="card" id="card" aria-hidden="true">
+    <div class="left">
+      <h1 id="title">Happy Birthday, Sailu 🎂</h1>
+      <p class="subtitle">Wishing you grace, strength and divine purpose in every step.</p>
+
+      <div class="message" id="message">
+        Dear <strong>Sailu</strong>,<br>
+         ✨May the Lord guide your steps and fill your days with His everlasting grace.” ✝️<br>
+          May you walk in His will and shine for His glory.” ✝️<br>
+          -----“Another year of God’s goodness, another chance to live for His glory.” ✝️✨
+        <div class="verse">Ephesians 2:10 — "For we are God's workmanship, created in Christ Jesus to do good works, which God prepared in advance for us to do."</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn play" id="playBtn" aria-pressed="false">▶ Play Music</button>
+        <button class="btn share" id="shareBtn">Share Blessing</button>
+      </div>
+
+      <footer class="note">Every good and perfect gift is from above — James 1:17<br>This wishwes from Madhuri...</footer>
+    </div>
+
+    <div class="portrait">
+      <!-- REPLACE THIS with Sailu's real JPG:
+           - Option A: Put real file named "portrait.jpg" in same folder
+           - OR replace the src attribute with a direct URL to your JPG
+      -->
+      <img id="personImg" src="sailu.jpg" alt="Sailu portrait (replace with real JPG)">
+    </div>
+  </main>
+
+  <!-- Audio: placeholder filename (replace with your mp3) -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="birth.mp3" type="audio/mpeg">
+    <!-- Replace above src with your real audio file (JPG replaced the portrait). -->
+  </audio>
+
+<script>
+/* ---------- elements ---------- */
+const intro = document.getElementById('intro');
+const card = document.getElementById('card');
+const bgMusic = document.getElementById('bgMusic');
+const playBtn = document.getElementById('playBtn');
+const shareBtn = document.getElementById('shareBtn');
+const dustCanvas = document.getElementById('goldDust');
+const raysCanvas = document.getElementById('rays');
+
+let dustCtx = dustCanvas.getContext('2d');
+let raysCtx = raysCanvas.getContext('2d');
+
+function resize(){
+  dustCanvas.width = raysCanvas.width = window.innerWidth;
+  dustCanvas.height = raysCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ---------- soft light rays (animated) ---------- */
+let raysTick;
+function drawRays(t=0){
+  const w = raysCanvas.width, h = raysCanvas.height;
+  raysCtx.clearRect(0,0,w,h);
+  // subtle radial glow in center-top
+  const grad = raysCtx.createRadialGradient(w*0.5, h*0.25, 50, w*0.5, h*0.25, Math.max(w,h));
+  grad.addColorStop(0, 'rgba(255,245,220,0.85)');
+  grad.addColorStop(0.35, 'rgba(255,245,220,0.45)');
+  grad.addColorStop(1, 'rgba(255,245,220,0.0)');
+  raysCtx.fillStyle = grad;
+  raysCtx.fillRect(0,0,w,h);
+
+  // faint moving streaks
+  for(let i=0;i<6;i++){
+    raysCtx.globalAlpha = 0.03;
+    raysCtx.fillStyle = 'rgba(255,245,220,0.8)';
+    raysCtx.beginPath();
+    const x = (t*0.02 + i*120) % (w + 400) - 200;
+    raysCtx.ellipse(x, h*0.22, 200, h*0.12, Math.PI*0.12, 0, Math.PI*2);
+    raysCtx.fill();
+  }
+  raysCtx.globalAlpha = 1;
+  raysTick = requestAnimationFrame(drawRays.bind(null, t+1));
+}
+
+/* ---------- gold dust particles ---------- */
+let dustParticles = [];
+function spawnDust(n=140){
+  dustParticles = [];
+  for(let i=0;i<n;i++){
+    dustParticles.push({
+      x: Math.random()*dustCanvas.width,
+      y: Math.random()*dustCanvas.height*0.6,
+      vx: (Math.random()-0.5)*0.6,
+      vy: Math.random()*0.5 + 0.1,
+      r: Math.random()*1.6 + 0.7,
+      alpha: Math.random()*0.9 + 0.2,
+      sway: Math.random()*0.02 + 0.01,
+      color: ['#fff6d9','#ffeab0','#f7c873'][Math.floor(Math.random()*3)]
+    });
+  }
+}
+let dustRAF;
+function updateDust(){
+  dustCtx.clearRect(0,0,dustCanvas.width,dustCanvas.height);
+  for(let p of dustParticles){
+    p.x += p.vx + Math.sin((p.y + Date.now()*0.002)*p.sway);
+    p.y += p.vy;
+    p.alpha *= 0.9998;
+    dustCtx.globalAlpha = Math.max(0.05, p.alpha);
+    dustCtx.fillStyle = p.color;
+    dustCtx.beginPath();
+    dustCtx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    dustCtx.fill();
+    if(p.y > dustCanvas.height + 20){ p.y = -10; p.x = Math.random()*dustCanvas.width; p.alpha = Math.random()*0.9 + 0.2; }
+  }
+  dustRAF = requestAnimationFrame(updateDust);
+}
+
+/* ---------- reveal sequence ---------- */
+function reveal(){
+  // hide intro
+  intro.style.opacity = '0';
+  intro.style.pointerEvents = 'none';
+  setTimeout(()=> intro.style.display = 'none', 700);
+
+  // start subtle animations
+  spawnDust(120);
+  updateDust();
+  drawRays();
+
+  // show card
+  setTimeout(()=> {
+    card.classList.add('revealed');
+    card.setAttribute('aria-hidden','false');
+  }, 500);
+
+  // play music (user gesture satisfied by the click)
+  setTimeout(async ()=> {
+    try{ await bgMusic.play(); playBtn.innerText = '⏸ Pause Music'; playBtn.setAttribute('aria-pressed','true'); }
+    catch(e){ /* may fail if blocked */ }
+  }, 700);
+
+  // auto-stop dust after 45s to save CPU
+  setTimeout(()=>{ cancelAnimationFrame(dustRAF); dustCtx.clearRect(0,0,dustCanvas.width,dustCanvas.height); }, 45000);
+}
+intro.addEventListener('click', reveal);
+intro.addEventListener('keydown', (e)=> { if(e.key==='Enter' || e.key===' ') reveal(); });
+intro.setAttribute('tabindex','0');
+
+/* ---------- controls ---------- */
+playBtn.addEventListener('click', async () => {
+  if(bgMusic.paused){
+    try{ await bgMusic.play(); playBtn.innerText = '⏸ Pause Music'; playBtn.setAttribute('aria-pressed','true'); }
+    catch(e){ alert('Please tap the screen first to allow playback.'); }
+  } else { bgMusic.pause(); playBtn.innerText = '▶ Play Music'; playBtn.setAttribute('aria-pressed','false'); }
+});
+
+shareBtn.addEventListener('click', async () => {
+  const text = `Happy Birthday Sailu 🎂\n\nYou are fearfully and wonderfully made. Walk boldly in God's purpose.\n\n— Sent with love`;
+  if(navigator.share){
+    try{ await navigator.share({ title:'Happy Birthday Sailu', text }); } catch(e){ /* cancelled */ }
+  } else {
+    try{ await navigator.clipboard.writeText(text); alert('Message copied — paste to WhatsApp/Instagram to share!'); }
+    catch(e){ prompt('Copy this message to share:', text); }
+  }
+});
+
+/* ---------- cleanup ---------- */
+window.addEventListener('beforeunload', ()=> { cancelAnimationFrame(dustRAF); cancelAnimationFrame(raysTick); });
+
+</script>
+</body>
+</html>
